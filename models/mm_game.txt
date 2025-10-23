@@ -1,0 +1,120 @@
+## Classes ##
+Hero:Class {
+    # There is exactly one Hero
+    lower_cardinality = 1;
+    upper_cardinality = 1;
+}
+
+Tile:Class {
+    abstract = True;
+}
+StandardTile:Class
+standardTileInh:Inheritance (StandardTile -> Tile)
+Trap:Class
+trapInh:Inheritance (Trap -> Tile)
+Door:Class
+doorInh:Inheritance (Door -> Tile)
+Obstacle:Class
+obstacleInh:Inheritance (Obstacle -> Tile)
+
+World:Class {
+    # There is exactly one World
+    lower_cardinality = 1;
+    upper_cardinality = 1;
+    # All objectives together have at most 100 points
+    constraint = ```
+        sum(get_value(get_slot(obj[1], "points")) for obj in get_all_instances("Objective")) <= 100;
+    ```;
+}
+
+Level:Class
+
+Item: Class {
+    abstract = True;
+}
+Key:Class
+keyInh:Inheritance (Key -> Item)
+Objective:Class
+objectiveInh:Inheritance (Objective -> Item)
+
+## Attributes ##
+
+Hero_lives:AttributeLink (Hero -> Integer) {
+    # Every Hero has a non-neg number of lives
+    # Integer is non-neg
+    name = "lives";
+    optional = False;
+}
+
+Objective_points:AttributeLink (Objective -> Integer) {
+    # Every Objective has a positive number of points at most 100
+    name = "points";
+    optional = False;
+    constraint = ```
+        points = get_value(get_target(this));
+        points > 0 and points <= 100
+    ```;
+}
+
+locatedOn:Association (Hero -> Tile) {
+    # A hero must be on a Tile
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+}
+
+hasLevel:Association (World -> Level) {
+    # A World has one or more Levels
+    target_lower_cardinality = 1;
+}
+
+Level_name:AttributeLink (Level -> String) {
+    # Every Level has a name
+    name = "name";
+    optional = False;
+}
+
+hasTile:Association (Level -> Tile) {
+    # A Level has one or more Tiles, and each Tile is in exactly one Level
+    target_lower_cardinality = 1;
+    source_lower_cardinality = 1;
+    source_upper_cardinality = 1;
+}
+
+adjacentTo:Association (Tile -> Tile) {
+    target_lower_cardinality = 0;
+    target_upper_cardinality = 4;
+    constraint = ```
+        tile_in = get_source(this);
+        tile_out = get_target(this);
+        level_in = get_source(get_incoming(tile_in, "hasTile")[0]);
+        level_out = get_source(get_incoming(tile_out, "hasTile")[0]);
+        level_in == level_out
+    ```;
+}
+
+isOn:Association (Item -> StandardTile) {
+    target_lower_cardinality = 0;
+    target_upper_cardinality = 1;
+}
+
+hasA:Association (Door -> Key) {
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+    source_lower_cardinality = 1;
+    source_upper_cardinality = 1;
+}
+
+isConnectedTo:Association (Door -> Door) {
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+    source_lower_cardinality = 1;
+    source_upper_cardinality = 1;
+    # must be connected to the same level
+    constraint = ```
+        door_in = get_source(this);
+        door_out = get_target(this);
+        level_in = get_source(get_incoming(door_in, "hasTile")[0]);
+        level_out = get_source(get_incoming(door_out, "hasTile")[0]);
+        level_in == level_out
+    ```;
+}
