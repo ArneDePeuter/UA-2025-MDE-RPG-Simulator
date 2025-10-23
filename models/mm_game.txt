@@ -1,9 +1,21 @@
 ## Classes ##
+Creature: Class {
+    abstract = True;
+
+}
 Hero:Class {
     # There is exactly one Hero
     lower_cardinality = 1;
     upper_cardinality = 1;
 }
+
+HeroInh: Inheritance (Hero -> Creature)
+
+Monster: Class {
+    
+}
+
+MonsterInh: Inheritance (Monster -> Creature)
 
 Tile:Class {
     abstract = True;
@@ -26,8 +38,12 @@ World:Class {
         sum(get_value(get_slot(obj[1], "points")) for obj in get_all_instances("Objective")) <= 100;
     ```;
 }
+#conseguir todos los tiles del nivel y suamrlos, y si la suma es >1, problema
+Level:Class {
+    constraint = ```
 
-Level:Class
+    ```
+}
 
 Item: Class {
     abstract = True;
@@ -49,8 +65,8 @@ creatureStateInh:Inheritance (CreatureState -> State)
 
 ## Attributes ##
 
-Hero_lives:AttributeLink (Hero -> Integer) {
-    # Every Hero has a non-neg number of lives
+Creature_lives:AttributeLink (Creature -> Integer) {
+    # Every CREATURE has a non-neg number of lives
     # Integer is non-neg
     name = "lives";
     optional = False;
@@ -66,8 +82,8 @@ Objective_points:AttributeLink (Objective -> Integer) {
     ```;
 }
 
-locatedOn:Association (Hero -> Tile) {
-    # A hero must be on a Tile
+locatedOn:Association (Creature -> Tile) {
+    # A CREATURE must be on a Tile
     target_lower_cardinality = 1;
     target_upper_cardinality = 1;
 
@@ -81,6 +97,12 @@ locatedOn:Association (Hero -> Tile) {
 hasLevel:Association (World -> Level) {
     # A World has one or more Levels
     target_lower_cardinality = 1;
+}
+
+isInLevel: Association (Monster ->Level){
+    # There is at most one Monster per Level
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
 }
 
 Level_name:AttributeLink (Level -> String) {
@@ -106,6 +128,12 @@ adjacentTo:Association (Tile -> Tile) {
         level_out = get_source(get_incoming(tile_out, "hasTile")[0]);
         level_in == level_out
     ```;
+}
+
+adjacentTo_direction: AttributeLink (adjacentTo -> String) {
+    direction = "direction";
+    optional = False;
+
 }
 
 isOn:Association (Item -> StandardTile) {
