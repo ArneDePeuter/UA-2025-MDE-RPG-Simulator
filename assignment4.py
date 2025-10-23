@@ -1,7 +1,9 @@
 import random
 from functools import partial
-from api.od import ODAPI
-from transformation.cloner import clone_od
+from selectors import SelectSelector
+
+from muMLE.api.od import ODAPI
+from muMLE.transformation.cloner import clone_od
 
 
 def precondition_creature_alive(od: ODAPI, creature: str):
@@ -45,8 +47,28 @@ def action_move_hero(od: ODAPI, target_tile_name: str):
 
 
 def action_fight(od: ODAPI, hero_name: str, monster_name: str):
-    # TODO: Determine the winner of the fight and adjust lives accordingly
-    raise NotImplementedError
+    hero = od.get(hero_name)
+    monster = od.get(monster_name)
+
+    hero_lives = od.get_slot_value(hero, "lives")
+    monster_lives = od.get_slot_value(monster, "lives")
+
+    if hero_lives > monster_lives:
+        loser = "monster"
+    elif monster_lives > hero_lives:
+        loser = "hero"
+    elif random.choice([True, False]):
+        loser = "hero"
+    else:
+        loser = "monster"
+
+    if loser == "hero":
+        od.set_slot_value(hero, "lives", hero_lives - 1)
+        return [f"The hero lost the fight against the monster and now has {hero_lives - 1} lives."]
+    else:
+        od.set_slot_value(monster, "lives", monster_lives - 1)
+        return [f"The monster lost the fight against the hero and now has {monster_lives - 1} lives."]
+
 
 
 def action_advance_time(od: ODAPI):
@@ -93,7 +115,15 @@ def make_actions_pure(actions, od):
 
 
 def termination_condition(od: ODAPI):
-    # TODO: implement the termination conditions, returning None means no termination condition is satisfied
-    # Otherwise, return a string with the reason for termination
+    _, hero = od.get_all_instances("Hero")[0]
+    hero_lives = od.get_slot_value(hero, "lives")
+    if hero_lives <= 0:
+        return "The Hero has no more lives."
+
+    collected_items = od.get_outgoing(hero, "collectedItem")
+    collected_objectives = [item for _, item in collected_items if od.get_type_name(item) == "Objective"]
+    all_objectives = od.get_all_instances("Objective")
+    if len(collected_objectives) == len(all_objectives):
+        return "All Objectives have been collected."
 
     return None

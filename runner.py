@@ -1,7 +1,7 @@
-from api.od import ODAPI
-from bootstrap.scd import bootstrap_scd
-from state.devstate import DevState
-from util.loader import parse_and_check
+from muMLE.api.od import ODAPI
+from muMLE.bootstrap.scd import bootstrap_scd
+from muMLE.state.devstate import DevState
+from muMLE.util.loader import parse_and_check
 
 from models import mm_rpg_def, m_rpg_def, rt_mm_rpg_def, rt_m_rpg_def
 from simulator import RPGSimulator
