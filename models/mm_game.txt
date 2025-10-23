@@ -37,6 +37,16 @@ keyInh:Inheritance (Key -> Item)
 Objective:Class
 objectiveInh:Inheritance (Objective -> Item)
 
+Clock:Class
+
+State:Class {
+    abstract = True;
+}
+WorldState:Class
+worldStateInh:Inheritance (WorldState -> State)
+CreatureState:Class
+creatureStateInh:Inheritance (CreatureState -> State)
+
 ## Attributes ##
 
 Hero_lives:AttributeLink (Hero -> Integer) {
@@ -60,6 +70,12 @@ locatedOn:Association (Hero -> Tile) {
     # A hero must be on a Tile
     target_lower_cardinality = 1;
     target_upper_cardinality = 1;
+
+    constraint = ```
+        # no creature can stand on an Obstacle
+        tile = get_target(this);
+        get_type_name(tile) != "Obstacle"
+    ```;
 }
 
 hasLevel:Association (World -> Level) {
@@ -117,4 +133,33 @@ isConnectedTo:Association (Door -> Door) {
         level_out = get_source(get_incoming(door_out, "hasTile")[0]);
         level_in == level_out
     ```;
+}
+
+Clock_time:AttributeLink (Clock -> Integer) {
+    name = "time";
+    optional = False;
+}
+
+worldStateBelongsTo:Association (WorldState -> World) {
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+}
+
+WorldState_collected_points:AttributeLink (WorldState -> Integer) {
+    name = "collected_points";
+    optional = False;
+}
+
+CreatureState_moved:AttributeLink (CreatureState -> Boolean) {
+    name = "moved";
+    optional = False;
+}
+
+creatureStateBelongsTo:Association (CreatureState -> Creature) {
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+}
+
+collectedItem:Association (Hero -> Item) {
+    target_lower_cardinality = 0;
 }
