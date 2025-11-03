@@ -10,6 +10,10 @@ L1_Trap:Trap
 L1_Obs:Obstacle
 L1_DoorA:Door
 L1_DoorB:Door
+monster:Monster { lives = 1; }
+
+monsterIsInLevel:isInLevel (monster -> level1)
+monster_on:locatedOn (monster -> L1_C)
 
 # membership (each Tile exactly one Level; Level has ≥1 Tiles)
 hasLevel_w_l1:hasLevel (world -> level1)
@@ -22,14 +26,14 @@ hasTile_l1_da:hasTile (level1 -> L1_DoorA)
 hasTile_l1_db:hasTile (level1 -> L1_DoorB)
 
 # within-level adjacency (≤4 targets each; all same-level by constraint)
-adj_l1_ab:adjacentTo (L1_A -> L1_B)
-adj_l1_ba:adjacentTo (L1_B -> L1_A)
-adj_l1_bc:adjacentTo (L1_B -> L1_C)
-adj_l1_cb:adjacentTo (L1_C -> L1_B)
-adj_l1_a_tr:adjacentTo (L1_A -> L1_Trap)
-adj_l1_tr_a:adjacentTo (L1_Trap -> L1_A)
-adj_l1_c_da:adjacentTo (L1_C -> L1_DoorA)
-adj_l1_da_c:adjacentTo (L1_DoorA -> L1_C)
+adj_l1_ab:adjacentTo (L1_A -> L1_B) { direction = "E"; }
+adj_l1_ba:adjacentTo (L1_B -> L1_A) { direction = "W"; }
+adj_l1_bc:adjacentTo (L1_B -> L1_C) { direction = "E"; }
+adj_l1_cb:adjacentTo (L1_C -> L1_B) { direction = "W"; }
+adj_l1_a_tr:adjacentTo (L1_A -> L1_Trap) { direction = "S"; }
+adj_l1_tr_a:adjacentTo (L1_Trap -> L1_A) { direction = "N"; }
+adj_l1_c_da:adjacentTo (L1_C -> L1_DoorA) { direction = "S"; }
+adj_l1_da_c:adjacentTo (L1_DoorA -> L1_C) { direction = "N"; }
 
 # doors (each door connected to exactly one door, within same level)
 conn_l1_da_db:isConnectedTo (L1_DoorA -> L1_DoorB)
@@ -61,10 +65,10 @@ hasTile_l2_dc:hasTile (level2 -> L2_DoorC)
 hasTile_l2_dd:hasTile (level2 -> L2_DoorD)
 
 # adjacency (kept within level 2)
-adj_l2_ab:adjacentTo (L2_A -> L2_B)
-adj_l2_ba:adjacentTo (L2_B -> L2_A)
-adj_l2_a_dc:adjacentTo (L2_A -> L2_DoorC)
-adj_l2_dd_b:adjacentTo (L2_DoorD -> L2_B)
+adj_l2_ab:adjacentTo (L2_A -> L2_B) { direction = "E"; }
+adj_l2_ba:adjacentTo (L2_B -> L2_A) { direction = "W"; }
+adj_l2_a_dc:adjacentTo (L2_A -> L2_DoorC) { direction = "S"; }
+adj_l2_dd_b:adjacentTo (L2_DoorD -> L2_B) { direction = "N"; }
 
 # doors level 2
 conn_l2_dc_dd:isConnectedTo (L2_DoorC -> L2_DoorD)

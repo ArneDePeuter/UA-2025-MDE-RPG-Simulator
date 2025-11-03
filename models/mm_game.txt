@@ -1,20 +1,14 @@
 ## Classes ##
-Creature: Class {
+Creature:Class {
     abstract = True;
-
 }
 Hero:Class {
     # There is exactly one Hero
     lower_cardinality = 1;
     upper_cardinality = 1;
 }
-
 HeroInh: Inheritance (Hero -> Creature)
-
-Monster: Class {
-    
-}
-
+Monster:Class
 MonsterInh: Inheritance (Monster -> Creature)
 
 Tile:Class {
@@ -40,9 +34,7 @@ World:Class {
 }
 #conseguir todos los tiles del nivel y suamrlos, y si la suma es >1, problema
 Level:Class {
-    constraint = ```
 
-    ```
 }
 
 Item: Class {
@@ -121,9 +113,8 @@ adjacentTo:Association (Tile -> Tile) {
 }
 
 adjacentTo_direction: AttributeLink (adjacentTo -> String) {
-    direction = "direction";
+    name = "direction";
     optional = False;
-
 }
 
 isOn:Association (Item -> StandardTile) {
