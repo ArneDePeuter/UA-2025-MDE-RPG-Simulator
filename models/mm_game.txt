@@ -1,18 +1,15 @@
 ## Classes ##
 Creature:Class {
+Creature:Class {
     abstract = True;
-
 }
 Hero:Class {
     # There is exactly one Hero
     lower_cardinality = 1;
     upper_cardinality = 1;
 }
-
 HeroInh: Inheritance (Hero -> Creature)
-
 Monster:Class
-
 MonsterInh: Inheritance (Monster -> Creature)
 
 Tile:Class {
@@ -46,7 +43,6 @@ Level:Class {
     ];
     len(monsters_in_level) <= 1
 
-    ```
 }
 
 Item: Class {
@@ -96,6 +92,12 @@ locatedOn:Association (Creature -> Tile) {
         tile = get_target(this);
         get_type_name(tile) != "Obstacle"
     ```;
+
+    constraint = ```
+        # no creature can stand on an Obstacle
+        tile = get_target(this);
+        get_type_name(tile) != "Obstacle"
+    ```;
 }
 
 hasLevel:Association (World -> Level) {
@@ -130,8 +132,8 @@ adjacentTo:Association (Tile -> Tile) {
 
 adjacentTo_direction: AttributeLink (adjacentTo -> String) {
     name = "direction";
+    name = "direction";
     optional = False;
-
 }
 
 isOn:Association (Item -> StandardTile) {

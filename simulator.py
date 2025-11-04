@@ -1,6 +1,6 @@
-from concrete_syntax.common import indent
-from framework.conformance import Conformance, render_conformance_check_result
-from util.simulator import MinimalSimulator, InteractiveDecisionMaker
+from muMLE.concrete_syntax.common import indent
+from muMLE.framework.conformance import Conformance, render_conformance_check_result
+from muMLE.util.simulator import MinimalSimulator, InteractiveDecisionMaker
 
 
 class RPGSimulator(MinimalSimulator):

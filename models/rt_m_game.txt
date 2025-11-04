@@ -1,0 +1,8 @@
+clock:Clock { time = 0; }
+worldState:WorldState { collected_points = 0; }
+worldStateBelongsTo1:worldStateBelongsTo (worldState -> world)
+
+heroState:CreatureState { moved = False; }
+heroStateBelongsTo:creatureStateBelongsTo (heroState -> hero)
+monsterState:CreatureState { moved = False; }
+monsterStateBelongsTo:creatureStateBelongsTo (monsterState -> monster)
