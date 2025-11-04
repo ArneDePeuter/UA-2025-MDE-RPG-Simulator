@@ -1,5 +1,5 @@
 ## Classes ##
-Creature:Class {
+
 Creature:Class {
     abstract = True;
 }
@@ -84,7 +84,27 @@ Objective_points:AttributeLink (Objective -> Integer) {
 
 locatedOn:Association (Creature -> Tile) {
     # A CREATURE must be on a Tile
-    target_lower_cardinality = 1;
+    target_lower_cardinality = 1;hero = od.get(hero_name)
+    monster = od.get(monster_name)
+
+    hero_lives = od.get_slot_value(hero, "lives")
+    monster_lives = od.get_slot_value(monster, "lives")
+
+    if hero_lives > monster_lives:
+        loser = "monster"
+    elif monster_lives > hero_lives:
+        loser = "hero"
+    elif random.choice([True, False]):
+        loser = "hero"
+    else:
+        loser = "monster"
+
+    if loser == "hero":
+        od.set_slot_value(hero, "lives", hero_lives - 1)
+        return [f"The hero lost the fight against the monster and now has {hero_lives - 1} lives."]
+    else:
+        od.set_slot_value(monster, "lives", monster_lives - 1)
+        return [f"The monster lost the fight against the hero and now has {monster_lives - 1} lives."]
     target_upper_cardinality = 1;
 
     constraint = ```
