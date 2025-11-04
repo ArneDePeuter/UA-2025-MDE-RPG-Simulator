@@ -38,7 +38,7 @@ World:Class {
         sum(get_value(get_slot(obj[1], "points")) for obj in get_all_instances("Objective")) <= 100;
     ```;
 }
-#conseguir todos los tiles del nivel y suamrlos, y si la suma es >1, problema
+
 Level:Class {
     constraint = ```
     tiles = [ get_target(l) for l in get_outgoing(this, "hasTile") ];
@@ -87,12 +87,6 @@ locatedOn:Association (Creature -> Tile) {
 hasLevel:Association (World -> Level) {
     # A World has one or more Levels
     target_lower_cardinality = 1;
-}
-
-isInLevel: Association (Monster ->Level){
-    # There is at most one Monster per Level
-    target_lower_cardinality = 1;
-    target_upper_cardinality = 1;
 }
 
 Level_name:AttributeLink (Level -> String) {

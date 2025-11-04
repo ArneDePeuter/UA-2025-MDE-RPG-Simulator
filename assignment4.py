@@ -1,7 +1,7 @@
 import random
 from functools import partial
-from api.od import ODAPI
-from transformation.cloner import clone_od
+from muMLE.api.od import ODAPI
+from muMLE.transformation.cloner import clone_od
 
 
 def precondition_creature_alive(od: ODAPI, creature: str):
@@ -11,7 +11,7 @@ def precondition_creature_alive(od: ODAPI, creature: str):
 
 def precondition_can_use_door(od: ODAPI, door: str):
     # TODO: Check whether the door can be used by the Hero: Do they have the matching Key?
-    raise NotImplementedError
+    if od.get_all_instances("Hero")[0] 
 
 
 def precondition_creature_can_move(od: ODAPI, target_tile: str):
