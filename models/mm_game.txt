@@ -41,6 +41,12 @@ World:Class {
 #conseguir todos los tiles del nivel y suamrlos, y si la suma es >1, problema
 Level:Class {
     constraint = ```
+    tiles = [ get_target(l) for l in get_outgoing(this, "hasTile") ];
+    monsters_in_level = [
+      m for (_, m) in get_all_instances("Monster")
+      if get_target(get_outgoing(m, "locatedOn")[0]) in tiles
+    ];
+    len(monsters_in_level) <= 1
 
     ```
 }
