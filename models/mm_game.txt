@@ -1,5 +1,6 @@
 ## Classes ##
 Creature:Class {
+Creature:Class {
     abstract = True;
 }
 Hero:Class {
@@ -32,8 +33,15 @@ World:Class {
         sum(get_value(get_slot(obj[1], "points")) for obj in get_all_instances("Objective")) <= 100;
     ```;
 }
-#conseguir todos los tiles del nivel y suamrlos, y si la suma es >1, problema
+
 Level:Class {
+    constraint = ```
+    tiles = [ get_target(l) for l in get_outgoing(this, "hasTile") ];
+    monsters_in_level = [
+      m for (_, m) in get_all_instances("Monster")
+      if get_target(get_outgoing(m, "locatedOn")[0]) in tiles
+    ];
+    len(monsters_in_level) <= 1
 
 }
 
@@ -44,6 +52,16 @@ Key:Class
 keyInh:Inheritance (Key -> Item)
 Objective:Class
 objectiveInh:Inheritance (Objective -> Item)
+
+Clock:Class
+
+State:Class {
+    abstract = True;
+}
+WorldState:Class
+worldStateInh:Inheritance (WorldState -> State)
+CreatureState:Class
+creatureStateInh:Inheritance (CreatureState -> State)
 
 ## Attributes ##
 
@@ -74,13 +92,18 @@ locatedOn:Association (Creature -> Tile) {
         tile = get_target(this);
         get_type_name(tile) != "Obstacle"
     ```;
+
+    constraint = ```
+        # no creature can stand on an Obstacle
+        tile = get_target(this);
+        get_type_name(tile) != "Obstacle"
+    ```;
 }
 
 hasLevel:Association (World -> Level) {
     # A World has one or more Levels
     target_lower_cardinality = 1;
 }
-
 
 Level_name:AttributeLink (Level -> String) {
     # Every Level has a name
@@ -108,6 +131,7 @@ adjacentTo:Association (Tile -> Tile) {
 }
 
 adjacentTo_direction: AttributeLink (adjacentTo -> String) {
+    name = "direction";
     name = "direction";
     optional = False;
 }
@@ -137,4 +161,33 @@ isConnectedTo:Association (Door -> Door) {
         level_out = get_source(get_incoming(door_out, "hasTile")[0]);
         level_in == level_out
     ```;
+}
+
+Clock_time:AttributeLink (Clock -> Integer) {
+    name = "time";
+    optional = False;
+}
+
+worldStateBelongsTo:Association (WorldState -> World) {
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+}
+
+WorldState_collected_points:AttributeLink (WorldState -> Integer) {
+    name = "collected_points";
+    optional = False;
+}
+
+CreatureState_moved:AttributeLink (CreatureState -> Boolean) {
+    name = "moved";
+    optional = False;
+}
+
+creatureStateBelongsTo:Association (CreatureState -> Creature) {
+    target_lower_cardinality = 1;
+    target_upper_cardinality = 1;
+}
+
+collectedItem:Association (Hero -> Item) {
+    target_lower_cardinality = 0;
 }
