@@ -81,11 +81,6 @@ hasLevel:Association (World -> Level) {
     target_lower_cardinality = 1;
 }
 
-isInLevel: Association (Monster ->Level){
-    # There is at most one Monster per Level
-    target_lower_cardinality = 1;
-    target_upper_cardinality = 1;
-}
 
 Level_name:AttributeLink (Level -> String) {
     # Every Level has a name
