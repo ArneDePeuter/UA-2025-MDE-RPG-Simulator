@@ -1,8 +1,8 @@
 import random
 from functools import partial
 from selectors import SelectSelector
-from api.od import ODAPI
-from transformation.cloner import clone_od
+from muMLE.api.od import ODAPI
+from muMLE.transformation.cloner import clone_od
 
 
 def precondition_creature_alive(od: ODAPI, creature: str):
@@ -118,30 +118,6 @@ def action_fight(od: ODAPI, hero_name: str, monster_name: str):
     else:
         od.set_slot_value(monster, "lives", monster_lives - 1)
         return [f"The monster lost the fight against the hero and now has {monster_lives - 1} lives."]
-
-    hero = od.get(hero_name)
-    monster = od.get(monster_name)
-
-    hero_lives = od.get_slot_value(hero, "lives")
-    monster_lives = od.get_slot_value(monster, "lives")
-
-    if hero_lives > monster_lives:
-        loser = "monster"
-    elif monster_lives > hero_lives:
-        loser = "hero"
-    elif random.choice([True, False]):
-        loser = "hero"
-    else:
-        loser = "monster"
-
-    if loser == "hero":
-        od.set_slot_value(hero, "lives", hero_lives - 1)
-        return [f"The hero lost the fight against the monster and now has {hero_lives - 1} lives."]
-    else:
-        od.set_slot_value(monster, "lives", monster_lives - 1)
-        return [f"The monster lost the fight against the hero and now has {monster_lives - 1} lives."]
-
-
 
 def action_advance_time(od: ODAPI):
     # Example for an action: This advances the time and resets all creatures
