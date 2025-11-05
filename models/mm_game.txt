@@ -30,19 +30,24 @@ World:Class {
     upper_cardinality = 1;
     # All objectives together have at most 100 points
     constraint = ```
-        sum(get_value(get_slot(obj[1], "points")) for obj in get_all_instances("Objective")) <= 100;
+        sum(get_value(get_slot(obj[1], "points")) for obj in get_all_instances("Objective")) <= 100
     ```;
 }
 
 Level:Class {
-    constraint = ```
-    tiles = [ get_target(l) for l in get_outgoing(this, "hasTile") ];
-    monsters_in_level = [
-      m for (_, m) in get_all_instances("Monster")
-      if get_target(get_outgoing(m, "locatedOn")[0]) in tiles
-    ];
-    len(monsters_in_level) <= 1
+    # chatgpt workaround this didn't work with the library, "this" was undefined??
+    # sum(
+    #    get_target(get_outgoing(m, "locatedOn")[0]) in
+    #    {get_target(t) for t in get_outgoing(this, "hasTile")}
+    #    for (_, m) in get_all_instances("Monster")
+    # ) <= 1
 
+    constraint = ```
+        (lambda t:
+            sum(get_target(get_outgoing(m, "locatedOn")[0]) in t
+                for (_, m) in get_all_instances("Monster")) <= 1
+        )({get_target(x) for x in get_outgoing(this, "hasTile")})
+    ```;
 }
 
 Item: Class {
@@ -52,16 +57,6 @@ Key:Class
 keyInh:Inheritance (Key -> Item)
 Objective:Class
 objectiveInh:Inheritance (Objective -> Item)
-
-Clock:Class
-
-State:Class {
-    abstract = True;
-}
-WorldState:Class
-worldStateInh:Inheritance (WorldState -> State)
-CreatureState:Class
-creatureStateInh:Inheritance (CreatureState -> State)
 
 ## Attributes ##
 
@@ -84,35 +79,7 @@ Objective_points:AttributeLink (Objective -> Integer) {
 
 locatedOn:Association (Creature -> Tile) {
     # A CREATURE must be on a Tile
-    target_lower_cardinality = 1;hero = od.get(hero_name)
-    monster = od.get(monster_name)
-
-    hero_lives = od.get_slot_value(hero, "lives")
-    monster_lives = od.get_slot_value(monster, "lives")
-
-    if hero_lives > monster_lives:
-        loser = "monster"
-    elif monster_lives > hero_lives:
-        loser = "hero"
-    elif random.choice([True, False]):
-        loser = "hero"
-    else:
-        loser = "monster"
-
-    if loser == "hero":
-        od.set_slot_value(hero, "lives", hero_lives - 1)
-        return [f"The hero lost the fight against the monster and now has {hero_lives - 1} lives."]
-    else:
-        od.set_slot_value(monster, "lives", monster_lives - 1)
-        return [f"The monster lost the fight against the hero and now has {monster_lives - 1} lives."]
-    target_upper_cardinality = 1;
-
-    constraint = ```
-        # no creature can stand on an Obstacle
-        tile = get_target(this);
-        get_type_name(tile) != "Obstacle"
-    ```;
-
+    target_lower_cardinality = 1;
     constraint = ```
         # no creature can stand on an Obstacle
         tile = get_target(this);
@@ -152,7 +119,6 @@ adjacentTo:Association (Tile -> Tile) {
 
 adjacentTo_direction: AttributeLink (adjacentTo -> String) {
     name = "direction";
-    name = "direction";
     optional = False;
 }
 
@@ -181,33 +147,4 @@ isConnectedTo:Association (Door -> Door) {
         level_out = get_source(get_incoming(door_out, "hasTile")[0]);
         level_in == level_out
     ```;
-}
-
-Clock_time:AttributeLink (Clock -> Integer) {
-    name = "time";
-    optional = False;
-}
-
-worldStateBelongsTo:Association (WorldState -> World) {
-    target_lower_cardinality = 1;
-    target_upper_cardinality = 1;
-}
-
-WorldState_collected_points:AttributeLink (WorldState -> Integer) {
-    name = "collected_points";
-    optional = False;
-}
-
-CreatureState_moved:AttributeLink (CreatureState -> Boolean) {
-    name = "moved";
-    optional = False;
-}
-
-creatureStateBelongsTo:Association (CreatureState -> Creature) {
-    target_lower_cardinality = 1;
-    target_upper_cardinality = 1;
-}
-
-collectedItem:Association (Hero -> Item) {
-    target_lower_cardinality = 0;
 }

@@ -12,7 +12,6 @@ L1_DoorA:Door
 L1_DoorB:Door
 monster:Monster { lives = 1; }
 
-monsterIsInLevel:isInLevel (monster -> level1)
 monster_on:locatedOn (monster -> L1_C)
 
 # membership (each Tile exactly one Level; Level has ≥1 Tiles)
