@@ -1,6 +1,10 @@
 ### CLASSES ####
 
-Clock:Class
+Clock:Class {
+    # There is exactly one Clock
+    lower_cardinality = 1;
+    upper_cardinality = 1;
+}
 
 State:Class {
     abstract = True;
