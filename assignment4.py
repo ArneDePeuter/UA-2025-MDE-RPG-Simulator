@@ -1,8 +1,8 @@
 import random
 from functools import partial
 from selectors import SelectSelector
-from muMLE.api.od import ODAPI
-from muMLE.transformation.cloner import clone_od
+from api.od import ODAPI
+from transformation.cloner import clone_od
 
 
 def precondition_creature_alive(od: ODAPI, creature: str):
@@ -21,8 +21,11 @@ def precondition_can_use_door(od: ODAPI, door: str):
 
 def precondition_creature_can_move(od: ODAPI, target_tile: str):
     # TODO: Check whether the target_tile can be occupied by a creature, i.e. it's not an Obstacle
-    if od.is_instance(od.get(target_tile),"Obstacle"):
+    
+    if od.get_type_name(od.get(target_tile)) == "Obstacle":
+        print("x")
         return False
+    return True
 
 
 def precondition_fight_possible(od: ODAPI):
@@ -63,6 +66,30 @@ def action_move_monster(od: ODAPI, monster: str, target_tile: str):
     od.create_link("monster_in_target_tile", "locatedOn", od.get(monster), od.get(target_tile))
     mark_as_moved(od,monster)
 
+def action_move_monster_random(od: ODAPI, monster_name: str):
+
+    monster= od.get(monster_name)
+    tile = od.get_target(od.get_outgoing(monster, "locatedOn")[0])
+
+    adjacent_tiles = []
+    for t in od.get_outgoing(tile, "adjacentTo"):
+        next_tile = od.get_target(t)
+        if precondition_creature_can_move(od, od.get_name(next_tile)):
+            adjacent_tiles.append((t, next_tile))
+
+    if not adjacent_tiles:
+        mark_as_moved(od, od.get_name(monster))
+        return [f"{od.get_name(monster)} can't move."]
+
+    link, available_tile = random.choice(adjacent_tiles)
+    direction = od.get_slot_value(link, "direction")
+    
+
+    action_move_monster(od, od.get_name(monster), od.get_name(available_tile))
+    mark_as_moved(od, od.get_name(monster))
+
+    return [f"{od.get_name(monster)} moved to tile {od.get_name(available_tile)}"]
+
 
 def action_move_hero(od: ODAPI, target_tile_name: str):
     # TODO: Handle a move of the Hero, incl. all side effects when stepping on special Tiles
@@ -78,16 +105,20 @@ def action_move_hero(od: ODAPI, target_tile_name: str):
     steps.append(f"Hero moved to {target_tile_name}")
 
     type_tile = od.get_type_name(target_tile)
-    item = od.get_source(od.get_incoming(target_tile, "isOn")[0])
-    if type_tile == "StandardTile" and len(item)>0:
-        od.delete(od.get_incoming(target_tile, "isOn")[0])
-        od.create_link("Object collected", "collectedItem", hero, item)
-        steps.append(f"The Hero obtained {od.get_type_name(item)}")
-    elif type_tile == "StandardTile" and od.get_type_name(item) == "Objective":
-        points = od.get_slot_value(item,"points")
-        steps.append(f"The Hero gained {points}")
-        _,w = od.get_all_instances("WorldState")[0]
-        od.set_slot_value(w,"collected_points", od.get_slot_value(w,"collected_points")+ points)
+    item_exists = len(od.get_incoming(target_tile, "isOn")) > 0
+    if type_tile == "StandardTile" and item_exists:
+        item = od.get_source(od.get_incoming(target_tile, "isOn")[0])
+        if od.get_type_name(item) == "Objective":
+            points = od.get_slot_value(item,"points")
+            steps.append(f"The Hero gained {points}")
+            _,w = od.get_all_instances("WorldState")[0]
+            od.set_slot_value(w,"collected_points", od.get_slot_value(w,"collected_points")+ points)
+            od.delete(od.get_incoming(target_tile, "isOn")[0])
+        else:
+            od.delete(od.get_incoming(target_tile, "isOn")[0])
+            od.create_link("Object collected", "collectedItem", hero, item)
+            steps.append(f"The Hero obtained {od.get_type_name(item)}")
+        
     elif type_tile == "Trap":
         lives = od.get_slot_value(hero,"lives")
         steps.append("The Hero lost one life")
@@ -137,13 +168,68 @@ def get_actions(od: ODAPI):
     """
     # Dictionary mapping "Action text" to the (partial) function that is executed
     actions = {}
+    #Hero
+    _, hero = od.get_all_instances("Hero")[0]
+    tile = od.get_target(od.get_outgoing(hero, "locatedOn")[0])
+    state = od.get_source(od.get_incoming(hero, "creatureStateBelongsTo")[0])
+
+    print(od.get_slot_value(state, "moved"))
+
+    if not od.get_slot_value(state, "moved"):
+        adjacent_tiles = od.get_outgoing(tile, "adjacentTo")
+        for t in adjacent_tiles:
+            next_tile = od.get_name(od.get_target(t))
+            print(next_tile)
+            if precondition_creature_can_move(od,next_tile):
+                actions[f"The hero moves to tile {next_tile}, situated on the {od.get_slot_value(t,"direction")}"] = partial(
+                    action_move_hero, target_tile_name = next_tile
+                )
+
+        if od.get_type_name(tile) == "Door" and precondition_can_use_door(od,od.get_name(tile)):
+            actions[f"The hero opens the door {od.get_name(tile)}"] = partial(
+                action_use_door, door = od.get_name(tile)
+            )
+
+        if len(actions) > 0:
+            return make_actions_pure(actions.items(), od)
 
     # TODO: Determine the currently possible actions and add them to the actions dictionary
+    #Monster
+    level = od.get_source(od.get_incoming(tile,"hasTile")[0])
+    for _, monster in od.get_all_instances("Monster"):
+        if od.get_slot_value(monster, "lives") > 0:
+            monster_state = od.get_source(od.get_incoming(monster, "creatureStateBelongsTo")[0])
+            if od.get_slot_value(monster_state, "moved"):
+                continue
+            m_tile = od.get_target(od.get_outgoing(monster, "locatedOn")[0])
+            if od.get_source(od.get_incoming(m_tile, "hasTile")[0]) == level:
+                actions["Listening for monsters"] = partial(
+                    action_move_monster_random,
+                    monster_name=od.get_name(monster)
+                )
+                return make_actions_pure(actions.items(), od)
+          
+    if precondition_fight_possible(od):
+        find_monster = None
+        _, hero = od.get_all_instances("Hero")[0]
+        tile = od.get_target(od.get_outgoing(hero, "locatedOn")[0])
+        
+        for _, monster in od.get_all_instances("Monster"):
+            m_tile = od.get_target(od.get_outgoing(monster, "locateOn")[0])
+            if m_tile == tile:
+                find_monster = monster
+                break
+
+        if find_monster is not None:
+            actions["Hero and monster are fighting"] = partial(
+                action_fight,
+                hero_name=od.get_name(hero),
+                monster_name=od.get_name(find_monster)
+            )
+            return make_actions_pure(actions.items(), od)
 
     # If no other action is possible, add the (one and only) choice to advance time
-    if len(actions) == 0:
-        actions["Continue..."] = action_advance_time
-
+    actions["Continue..."] = action_advance_time
     return make_actions_pure(actions.items(), od)
 
 
