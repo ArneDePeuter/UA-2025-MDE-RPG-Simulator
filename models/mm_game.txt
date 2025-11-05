@@ -42,6 +42,7 @@ Level:Class {
     #    for (_, m) in get_all_instances("Monster")
     # ) <= 1
 
+    # Each level can have at most one Monster on its Tiles
     constraint = ```
         (lambda t:
             sum(get_target(get_outgoing(m, "locatedOn")[0]) in t

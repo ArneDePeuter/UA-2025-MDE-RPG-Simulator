@@ -2,91 +2,60 @@
 world:World
 
 # ==== LEVEL 1 ====
-level1:Level { name = "Level 1"; }
-L1_A:StandardTile
-L1_B:StandardTile
-L1_C:StandardTile
-L1_Trap:Trap
-L1_Obs:Obstacle
+level1:Level { name = "Tutorial"; }
+
+# tiles
+L1_Start:StandardTile
+L1_Corridor:StandardTile
 L1_DoorA:Door
 L1_DoorB:Door
-monster:Monster { lives = 1; }
+L1_Goal:StandardTile
+L1_Trap:Trap
+L1_Rock:Obstacle
 
-monster_on:locatedOn (monster -> L1_C)
-
-# membership (each Tile exactly one Level; Level has ≥1 Tiles)
+# level membership
 hasLevel_w_l1:hasLevel (world -> level1)
-hasTile_l1_a:hasTile (level1 -> L1_A)
-hasTile_l1_b:hasTile (level1 -> L1_B)
-hasTile_l1_c:hasTile (level1 -> L1_C)
-hasTile_l1_tr:hasTile (level1 -> L1_Trap)
-hasTile_l1_ob:hasTile (level1 -> L1_Obs)
+hasTile_l1_start:hasTile (level1 -> L1_Start)
+hasTile_l1_corr:hasTile (level1 -> L1_Corridor)
 hasTile_l1_da:hasTile (level1 -> L1_DoorA)
 hasTile_l1_db:hasTile (level1 -> L1_DoorB)
+hasTile_l1_goal:hasTile (level1 -> L1_Goal)
+hasTile_l1_trap:hasTile (level1 -> L1_Trap)
+hasTile_l1_rock:hasTile (level1 -> L1_Rock)
 
-# within-level adjacency (≤4 targets each; all same-level by constraint)
-adj_l1_ab:adjacentTo (L1_A -> L1_B) { direction = "E"; }
-adj_l1_ba:adjacentTo (L1_B -> L1_A) { direction = "W"; }
-adj_l1_bc:adjacentTo (L1_B -> L1_C) { direction = "E"; }
-adj_l1_cb:adjacentTo (L1_C -> L1_B) { direction = "W"; }
-adj_l1_a_tr:adjacentTo (L1_A -> L1_Trap) { direction = "S"; }
-adj_l1_tr_a:adjacentTo (L1_Trap -> L1_A) { direction = "N"; }
-adj_l1_c_da:adjacentTo (L1_C -> L1_DoorA) { direction = "S"; }
-adj_l1_da_c:adjacentTo (L1_DoorA -> L1_C) { direction = "N"; }
+# adjacency (within same level)
+adj_l1_start_corr:adjacentTo (L1_Start -> L1_Corridor) { direction = "E"; }
+adj_l1_corr_start:adjacentTo (L1_Corridor -> L1_Start) { direction = "W"; }
 
-# doors (each door connected to exactly one door, within same level)
+adj_l1_corr_da:adjacentTo (L1_Corridor -> L1_DoorA) { direction = "E"; }
+adj_l1_da_corr:adjacentTo (L1_DoorA -> L1_Corridor) { direction = "W"; }
+
+adj_l1_db_goal:adjacentTo (L1_DoorB -> L1_Goal) { direction = "E"; }
+adj_l1_goal_db:adjacentTo (L1_Goal -> L1_DoorB) { direction = "W"; }
+
+adj_l1_corr_trap:adjacentTo (L1_Corridor -> L1_Trap) { direction = "S"; }
+adj_l1_trap_corr:adjacentTo (L1_Trap -> L1_Corridor) { direction = "N"; }
+
+# door connections (1–1, same level)
 conn_l1_da_db:isConnectedTo (L1_DoorA -> L1_DoorB)
 conn_l1_db_da:isConnectedTo (L1_DoorB -> L1_DoorA)
 
-# items (only on StandardTile) + door→key 1-1 links
+# ==== ITEMS ====
 KeyA:Key
 KeyB:Key
-Obj1:Objective { points = 40; }   # contributes to global ≤ 100
+Obj1:Objective { points = 50; }
 
-isOn_keyA:isOn (KeyA -> L1_B)
-isOn_keyB:isOn (KeyB -> L1_C)
-isOn_obj1:isOn (Obj1 -> L1_C)
+isOn_keyA:isOn (KeyA -> L1_Corridor)
+isOn_keyB:isOn (KeyB -> L1_Goal)
+isOn_obj1:isOn (Obj1 -> L1_Goal)
 
-door_has_keyA:hasA (L1_DoorA -> KeyA)
-door_has_keyB:hasA (L1_DoorB -> KeyB)
+# door → requires key (exactly 1)
+doorA_has_keyA:hasA (L1_DoorA -> KeyA)
+doorB_has_keyB:hasA (L1_DoorB -> KeyB)
 
-# ==== LEVEL 2 ====
-level2:Level { name = "Level 2"; }
-L2_A:StandardTile
-L2_B:StandardTile
-L2_DoorC:Door
-L2_DoorD:Door
-
-hasLevel_w_l2:hasLevel (world -> level2)
-hasTile_l2_a:hasTile (level2 -> L2_A)
-hasTile_l2_b:hasTile (level2 -> L2_B)
-hasTile_l2_dc:hasTile (level2 -> L2_DoorC)
-hasTile_l2_dd:hasTile (level2 -> L2_DoorD)
-
-# adjacency (kept within level 2)
-adj_l2_ab:adjacentTo (L2_A -> L2_B) { direction = "E"; }
-adj_l2_ba:adjacentTo (L2_B -> L2_A) { direction = "W"; }
-adj_l2_a_dc:adjacentTo (L2_A -> L2_DoorC) { direction = "S"; }
-adj_l2_dd_b:adjacentTo (L2_DoorD -> L2_B) { direction = "N"; }
-
-# doors level 2
-conn_l2_dc_dd:isConnectedTo (L2_DoorC -> L2_DoorD)
-conn_l2_dd_dc:isConnectedTo (L2_DoorD -> L2_DoorC)
-
-# items + objectives (sum points = 40 + 30 + 30 = 100)
-KeyC:Key
-KeyD:Key
-Obj2:Objective { points = 30; }
-Obj3:Objective { points = 30; }
-
-isOn_keyC:isOn (KeyC -> L2_A)
-isOn_keyD:isOn (KeyD -> L2_B)
-isOn_obj2:isOn (Obj2 -> L2_A)
-isOn_obj3:isOn (Obj3 -> L2_B)
-
-door_has_keyC:hasA (L2_DoorC -> KeyC)
-door_has_keyD:hasA (L2_DoorD -> KeyD)
-
-# ==== HERO (single) ====
+# ==== CREATURES ====
 hero:Hero { lives = 3; }
-hero_on:locatedOn (hero -> L1_A)
+monster:Monster { lives = 1; }
+
+hero_on:locatedOn (hero -> L1_Start)
+monster_on:locatedOn (monster -> L1_Goal)
