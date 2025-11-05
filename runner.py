@@ -11,7 +11,7 @@ from assignment4 import get_actions, termination_condition
 
 def render_tile(od: ODAPI, tile):
     if tile is None:
-        return ""
+        return " "
 
     creatures_on = od.get_incoming(tile, "locatedOn")
     if len(creatures_on) > 0:
@@ -60,12 +60,15 @@ def render_tile_surrounding(od: ODAPI, tile):
         elif direction == "W":
             m[1][0] = adj_tile
 
-    text = ""
-    for row in m:
-        for tile in row:
-            text += render_tile(od, tile) + " "
-        text += "\n"
-    return text
+    lines = [" ".join(render_tile(od, t) for t in row) for row in m]
+    width = max(len(line) for line in lines)
+    border = "+" + "-" * (width + 2) + "+"
+
+    # wrap with a box, left-justifying to uniform width
+    boxed = [border]
+    boxed += [f"| {line.ljust(width)} |" for line in lines]
+    boxed += [border]
+    return "\n".join(boxed) + "\n"
 
 def render_text(od: ODAPI):
 

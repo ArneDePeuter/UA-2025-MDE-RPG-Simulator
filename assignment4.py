@@ -1,8 +1,8 @@
 import random
 from functools import partial
 from selectors import SelectSelector
-from api.od import ODAPI
-from transformation.cloner import clone_od
+from muMLE.api.od import ODAPI
+from muMLE.transformation.cloner import clone_od
 
 
 def precondition_creature_alive(od: ODAPI, creature: str):
@@ -23,7 +23,6 @@ def precondition_creature_can_move(od: ODAPI, target_tile: str):
     # TODO: Check whether the target_tile can be occupied by a creature, i.e. it's not an Obstacle
     
     if od.get_type_name(od.get(target_tile)) == "Obstacle":
-        print("x")
         return False
     return True
 
@@ -31,9 +30,10 @@ def precondition_creature_can_move(od: ODAPI, target_tile: str):
 def precondition_fight_possible(od: ODAPI):
     # TODO: Check whether two creatures are on the same Tile so fighting is possible in the current state
     #QUESTION: do we need to check the number of lives each creature has?
-    tile1 = od.get_target(od.get_outgoing(od.get_all_instances("Hero")[0], "locateOn"))
+    hero_name, hero = od.get_all_instances("Hero")[0]
+    tile1 = od.get_target(od.get_outgoing(hero, "locatedOn")[0])
     for _, monster in od.get_all_instances("Monster"):
-        tile2 = od.get_target(od.get_outgoing(monster, "locateOn"))
+        tile2 = od.get_target(od.get_outgoing(monster, "locatedOn")[0])
         if tile1 == tile2:
             return True
     return False
@@ -54,7 +54,7 @@ def action_use_door(od: ODAPI, door: str):
     next_level = od.get_source(od.get_incoming(connected_door,"hasTile")[0])
 
     od.delete(od.get_outgoing(hero, "locatedOn")[0])
-    od.create_link("new_level_door", "locatedOn", hero, next_level)
+    od.create_link(None, "locatedOn", hero, next_level)
     mark_as_moved(od,hero_name)
 
 
@@ -63,7 +63,7 @@ def action_move_monster(od: ODAPI, monster: str, target_tile: str):
     # TODO: Move the monster to the target_tile
     #Queston: you also mark the mosnter as moved?
     od.delete(od.get_outgoing(od.get(monster), "locatedOn")[0])
-    od.create_link("monster_in_target_tile", "locatedOn", od.get(monster), od.get(target_tile))
+    od.create_link(None, "locatedOn", od.get(monster), od.get(target_tile))
     mark_as_moved(od,monster)
 
 def action_move_monster_random(od: ODAPI, monster_name: str):
@@ -82,8 +82,6 @@ def action_move_monster_random(od: ODAPI, monster_name: str):
         return [f"{od.get_name(monster)} can't move."]
 
     link, available_tile = random.choice(adjacent_tiles)
-    direction = od.get_slot_value(link, "direction")
-    
 
     action_move_monster(od, od.get_name(monster), od.get_name(available_tile))
     mark_as_moved(od, od.get_name(monster))
@@ -100,7 +98,7 @@ def action_move_hero(od: ODAPI, target_tile_name: str):
         return ("The target tile is an Obstacle")
     #move the hero
     od.delete(od.get_outgoing(hero, "locatedOn")[0])
-    od.create_link("next_tile", "locatedOn", hero, target_tile)
+    od.create_link(None, "locatedOn", hero, target_tile)
     mark_as_moved(od,od.get_name(hero))
     steps.append(f"Hero moved to {target_tile_name}")
 
@@ -116,7 +114,7 @@ def action_move_hero(od: ODAPI, target_tile_name: str):
             od.delete(od.get_incoming(target_tile, "isOn")[0])
         else:
             od.delete(od.get_incoming(target_tile, "isOn")[0])
-            od.create_link("Object collected", "collectedItem", hero, item)
+            od.create_link(link_name=None, assoc_name="collectedItem", src=hero, tgt=item)
             steps.append(f"The Hero obtained {od.get_type_name(item)}")
         
     elif type_tile == "Trap":
@@ -173,15 +171,12 @@ def get_actions(od: ODAPI):
     tile = od.get_target(od.get_outgoing(hero, "locatedOn")[0])
     state = od.get_source(od.get_incoming(hero, "creatureStateBelongsTo")[0])
 
-    print(od.get_slot_value(state, "moved"))
-
     if not od.get_slot_value(state, "moved"):
         adjacent_tiles = od.get_outgoing(tile, "adjacentTo")
         for t in adjacent_tiles:
             next_tile = od.get_name(od.get_target(t))
-            print(next_tile)
             if precondition_creature_can_move(od,next_tile):
-                actions[f"The hero moves to tile {next_tile}, situated on the {od.get_slot_value(t,"direction")}"] = partial(
+                actions[f"The hero moves to tile {next_tile}, situated on the {od.get_slot_value(t,'direction')}"] = partial(
                     action_move_hero, target_tile_name = next_tile
                 )
 
@@ -215,7 +210,7 @@ def get_actions(od: ODAPI):
         tile = od.get_target(od.get_outgoing(hero, "locatedOn")[0])
         
         for _, monster in od.get_all_instances("Monster"):
-            m_tile = od.get_target(od.get_outgoing(monster, "locateOn")[0])
+            m_tile = od.get_target(od.get_outgoing(monster, "locatedOn")[0])
             if m_tile == tile:
                 find_monster = monster
                 break
@@ -254,8 +249,8 @@ def termination_condition(od: ODAPI):
     if hero_lives <= 0:
         return "The Hero has no more lives."
 
-    collected_items = od.get_outgoing(hero, "collectedItem")
-    collected_objectives = [item for _, item in collected_items if od.get_type_name(item) == "Objective"]
+    collected_items = [od.get_target(con) for con in od.get_outgoing(hero, "collectedItem")]
+    collected_objectives = [item for item in collected_items if od.get_type_name(item) == "Objective"]
     all_objectives = od.get_all_instances("Objective")
     if len(collected_objectives) == len(all_objectives):
         return "All Objectives have been collected."
@@ -263,11 +258,5 @@ def termination_condition(od: ODAPI):
     hero_lives = od.get_slot_value(hero, "lives")
     if hero_lives <= 0:
         return "The Hero has no more lives."
-
-    collected_items = od.get_outgoing(hero, "collectedItem")
-    collected_objectives = [item for _, item in collected_items if od.get_type_name(item) == "Objective"]
-    all_objectives = od.get_all_instances("Objective")
-    if len(collected_objectives) == len(all_objectives):
-        return "All Objectives have been collected."
 
     return None
