@@ -33,7 +33,6 @@ def precondition_creature_can_move(od: ODAPI, target_tile: str):
 
 def precondition_fight_possible(od: ODAPI):
     # TODO: Check whether two creatures are on the same Tile so fighting is possible in the current state
-    #QUESTION: do we need to check the number of lives each creature has?
     hero_name, hero = od.get_all_instances("Hero")[0]
     tile1 = od.get_target(od.get_outgoing(hero, "locatedOn")[0])
     for _, monster in od.get_all_instances("Monster"):
@@ -66,7 +65,6 @@ def action_use_door(od: ODAPI, door: str):
 
 def action_move_monster(od: ODAPI, monster: str, target_tile: str):
     # TODO: Move the monster to the target_tile
-    #Queston: you also mark the mosnter as moved?
     od.delete(od.get_outgoing(od.get(monster), "locatedOn")[0])
     od.create_link(None, "locatedOn", od.get(monster), od.get(target_tile))
     mark_as_moved(od,monster)
@@ -86,7 +84,7 @@ def action_move_monster_random(od: ODAPI, monster_name: str):
         mark_as_moved(od, od.get_name(monster))
         return [f"{od.get_name(monster)} can't move."]
 
-    link, available_tile = random.choice(adjacent_tiles)
+    _, available_tile = random.choice(adjacent_tiles)
 
     action_move_monster(od, od.get_name(monster), od.get_name(available_tile))
     mark_as_moved(od, od.get_name(monster))
