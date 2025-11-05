@@ -82,12 +82,19 @@ def render_text(od: ODAPI):
 
     collected_items = [od.get_name(od.get_target(l)) for l in od.get_outgoing(hero, "collectedItem")]
 
+    world_state_name, world_state = od.get_all_instances("WorldState")[0]
+    collected_points = od.get_slot_value(world_state, "collected_points")
+
     txt = ""
     txt += f"Level: {level_name}\n"
     txt += ">------------------<\n"
     txt += f"Hero Lives: {hero_lives}\n"
     txt += "Hero Surroundings:\n"
     txt += render_tile_surrounding(od, hero_tile)
+
+    txt += f"Collected Points: {collected_points}\n"
+    txt += f"Collected Items: {', '.join(collected_items) if collected_items else 'None'}\n"
+    txt += "\n"
 
     for monster_name, monster in od.get_all_instances("Monster"):
         monster_lives = od.get_slot_value(monster, "lives")
@@ -97,7 +104,6 @@ def render_text(od: ODAPI):
         monster_tile = od.get_target(od.get_outgoing(monster, "locatedOn")[0])
         txt += render_tile_surrounding(od, monster_tile)
 
-    txt += f"Collected Items: {', '.join(collected_items) if collected_items else 'None'}\n"
 
     return txt
 
