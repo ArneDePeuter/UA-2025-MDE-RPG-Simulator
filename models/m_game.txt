@@ -4,24 +4,38 @@ world:World
 # ==== LEVEL 1 ====
 level1:Level { name = "Tutorial"; }
 
+# ==== LEVEL 2 ====
+level2:Level { name = "Advanced"; }
+
 # tiles
 L1_Start:StandardTile
 L1_Corridor:StandardTile
 L1_DoorA:Door
-L1_DoorB:Door
+L2_DoorA:Door
 L1_Goal:StandardTile
 L1_Trap:Trap
 L1_Rock:Obstacle
+L2_Start:StandardTile
+L2_Corridor:StandardTile
+L2_Goal:StandardTile
+L2_Trap:Trap
+L2_Rock:Obstacle
 
 # level membership
 hasLevel_w_l1:hasLevel (world -> level1)
 hasTile_l1_start:hasTile (level1 -> L1_Start)
 hasTile_l1_corr:hasTile (level1 -> L1_Corridor)
 hasTile_l1_da:hasTile (level1 -> L1_DoorA)
-hasTile_l1_db:hasTile (level1 -> L1_DoorB)
 hasTile_l1_goal:hasTile (level1 -> L1_Goal)
 hasTile_l1_trap:hasTile (level1 -> L1_Trap)
 hasTile_l1_rock:hasTile (level1 -> L1_Rock)
+hasLevel_w_l2:hasLevel (world -> level2)
+hasTile_l2_start:hasTile (level2 -> L2_Start)
+hasTile_l2_corr:hasTile (level2 -> L2_Corridor)
+hasTile_l2_da:hasTile (level2 -> L2_DoorA)
+hasTile_l2_goal:hasTile (level2 -> L2_Goal)
+hasTile_l2_trap:hasTile (level2 -> L2_Trap)
+hasTile_l2_rock:hasTile (level2 -> L2_Rock)
 
 # adjacency (within same level)
 adj_l1_start_corr:adjacentTo (L1_Start -> L1_Corridor) { direction = "E"; }
@@ -30,15 +44,15 @@ adj_l1_corr_start:adjacentTo (L1_Corridor -> L1_Start) { direction = "W"; }
 adj_l1_corr_da:adjacentTo (L1_Corridor -> L1_DoorA) { direction = "E"; }
 adj_l1_da_corr:adjacentTo (L1_DoorA -> L1_Corridor) { direction = "W"; }
 
-adj_l1_db_goal:adjacentTo (L1_DoorB -> L1_Goal) { direction = "E"; }
-adj_l1_goal_db:adjacentTo (L1_Goal -> L1_DoorB) { direction = "W"; }
+adj_l1_db_goal:adjacentTo (L1_DoorA -> L1_Goal) { direction = "E"; }
+adj_l1_goal_db:adjacentTo (L1_Goal -> L1_DoorA) { direction = "W"; }
 
 adj_l1_corr_trap:adjacentTo (L1_Corridor -> L1_Trap) { direction = "S"; }
 adj_l1_trap_corr:adjacentTo (L1_Trap -> L1_Corridor) { direction = "N"; }
 
-# door connections (1–1, same level)
-conn_l1_da_db:isConnectedTo (L1_DoorA -> L1_DoorB)
-conn_l1_db_da:isConnectedTo (L1_DoorB -> L1_DoorA)
+# door connections
+conn_l1_da_db:isConnectedTo (L1_DoorA -> L2_DoorA)
+conn_l1_db_da:isConnectedTo (L2_DoorA -> L1_DoorA)
 
 # ==== ITEMS ====
 KeyA:Key
@@ -46,12 +60,26 @@ KeyB:Key
 Obj1:Objective { points = 50; }
 
 isOn_keyA:isOn (KeyA -> L1_Corridor)
-isOn_keyB:isOn (KeyB -> L1_Goal)
+isOn_keyB:isOn (KeyB -> L2_Goal)
 isOn_obj1:isOn (Obj1 -> L1_Goal)
 
 # door → requires key (exactly 1)
 doorA_has_keyA:hasA (L1_DoorA -> KeyA)
-doorB_has_keyB:hasA (L1_DoorB -> KeyB)
+doorB_has_keyB:hasA (L2_DoorA -> KeyB)
+
+
+# adjacency (within same level)
+adj_l2_start_corr:adjacentTo (L2_Start -> L2_Corridor) { direction = "S"; }
+adj_l2_corr_start:adjacentTo (L2_Corridor -> L2_Start) { direction = "O"; }
+
+adj_l2_corr_da:adjacentTo (L2_Corridor -> L2_DoorA) { direction = "O"; }
+adj_l2_da_corr:adjacentTo (L2_DoorA -> L2_Corridor) { direction = "W"; }
+
+adj_l2_db_goal:adjacentTo (L2_Corridor -> L2_Goal) { direction = "E"; }
+adj_l2_goal_db:adjacentTo (L2_Goal -> L2_Corridor) { direction = "S"; }
+
+adj_l2_corr_trap:adjacentTo (L2_Corridor -> L2_Trap) { direction = "E"; }
+adj_l2_trap_corr:adjacentTo (L2_Trap -> L2_Corridor) { direction = "N"; }
 
 # ==== CREATURES ====
 hero:Hero { lives = 3; }

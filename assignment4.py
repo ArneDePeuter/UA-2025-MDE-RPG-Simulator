@@ -1,8 +1,8 @@
 import random
 from functools import partial
 from selectors import SelectSelector
-from muMLE.api.od import ODAPI
-from muMLE.transformation.cloner import clone_od
+from api.od import ODAPI
+from transformation.cloner import clone_od
 
 
 def precondition_creature_alive(od: ODAPI, creature: str):
@@ -12,8 +12,12 @@ def precondition_creature_alive(od: ODAPI, creature: str):
 
 def precondition_can_use_door(od: ODAPI, door: str):
     # TODO: Check whether the door can be used by the Hero: Do they have the matching Key?
-    for key in od.get_outgoing(od.get_all_instances("Hero")[0], "collectedItem"):
-        if od.get_target(od.get_outgoing(od.get(door), "hasA")[0]) == od.get_target(key):
+    _, hero = od.get_all_instances("Hero")[0]
+    items = od.get_outgoing(hero, "collectedItem")
+    key_of_door = od.get_target(od.get_outgoing(od.get(door), "hasA")[0])
+
+    for key in items:
+        if  key_of_door == od.get_target(key):
             return True
 
     return False
@@ -56,6 +60,7 @@ def action_use_door(od: ODAPI, door: str):
     od.delete(od.get_outgoing(hero, "locatedOn")[0])
     od.create_link(None, "locatedOn", hero, next_level)
     mark_as_moved(od,hero_name)
+    return [f"Going through door {door}"]
 
 
 

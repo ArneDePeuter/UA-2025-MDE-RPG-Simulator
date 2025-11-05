@@ -140,12 +140,12 @@ isConnectedTo:Association (Door -> Door) {
     target_upper_cardinality = 1;
     source_lower_cardinality = 1;
     source_upper_cardinality = 1;
-    # must be connected to the same level
+    # must be connected to the different level
     constraint = ```
         door_in = get_source(this);
         door_out = get_target(this);
         level_in = get_source(get_incoming(door_in, "hasTile")[0]);
         level_out = get_source(get_incoming(door_out, "hasTile")[0]);
-        level_in == level_out
+        level_in != level_out
     ```;
 }
