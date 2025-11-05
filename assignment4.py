@@ -58,7 +58,7 @@ def action_use_door(od: ODAPI, door: str):
     next_level = od.get_source(od.get_incoming(connected_door,"hasTile")[0])
 
     od.delete(od.get_outgoing(hero, "locatedOn")[0])
-    od.create_link(None, "locatedOn", hero, next_level)
+    od.create_link(None, "locatedOn", hero, connected_door)
     mark_as_moved(od,hero_name)
     return [f"Going through door {door}"]
 
