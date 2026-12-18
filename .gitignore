@@ -13,3 +13,9 @@ muMLE
 uv.lock
 pyproject.toml
 .python-version
+
+.idea/
+.vscode/
+.ipynb_checkpoints/
+*.bkp
+.DS_Store
